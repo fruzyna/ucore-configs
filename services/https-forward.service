@@ -1,0 +1,8 @@
+[Unit]
+Description=HTTPS Forwarder
+
+[Service]
+ExecStart=iptables -t nat -I PREROUTING -p tcp --dport 443 -j REDIRECT --to-ports 8443
+
+[Install]
+WantedBy=multi-user.target

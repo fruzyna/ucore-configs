@@ -1,0 +1,74 @@
+variant: fcos
+version: 1.6.0
+
+passwd:
+  users:
+    - name: core
+      should_exist: false
+    - name: liam
+      groups:
+        - wheel
+      ssh_authorized_keys_local:
+        - keys/liam_id_ecdsa.pub
+      password_hash: $y$j9T$/eDKCKlvrv6xeyR/BJaRW0$oFrZ/wQH/ioDB2/aJKzUxlKwl9UaWhpcM6NChgK/fd4
+    - name: power
+      ssh_authorized_keys_local:
+        - keys/power_id_ed25519.pub
+
+storage:
+  directories:
+    # create directory structure for user services
+    - path: /home/liam/.config
+      mode: 0755
+      user:
+        name: liam
+      group:
+        name: liam
+    - path: /home/liam/.config/systemd
+      mode: 0755
+      user:
+        name: liam
+      group:
+        name: liam
+    - path: /home/liam/.config/systemd/user
+      mode: 0755
+      user:
+        name: liam
+      group:
+        name: liam
+    - path: /home/liam/.config/systemd/user/default.target.wants
+      mode: 0755
+      user:
+        name: liam
+      group:
+        name: liam
+
+  files:
+    # set hostname to IAN
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: |
+          IAN
+
+    # enable power user to use poweroff, reboot, and shutdown without password
+    - path: /etc/sudoers.d/power
+      mode: 0440
+      contents:
+        inline: |
+          power ALL=NOPASSWD: /usr/bin/poweroff, /usr/bin/reboot, /usr/bin/shutdown
+
+    # enable linger
+    - path: /var/lib/systemd/linger/liam
+      mode: 0644
+
+  links:
+    # configure the localtime to America/Chicago
+    - path: /etc/localtime
+      target: ../usr/share/zoneinfo/America/Chicago
+
+systemd:
+  units:
+    - name: https-forward.service
+      enabled: true
+      contents_local: services/https-forward.service
