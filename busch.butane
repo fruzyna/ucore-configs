@@ -24,32 +24,6 @@ storage:
     - path: /etc/ucore-autorebase
       mode: 0754
 
-    # create directory structure for user services
-    - path: /home/liam/.config
-      mode: 0755
-      user:
-        name: liam
-      group:
-        name: liam
-    - path: /home/liam/.config/systemd
-      mode: 0755
-      user:
-        name: liam
-      group:
-        name: liam
-    - path: /home/liam/.config/systemd/user
-      mode: 0755
-      user:
-        name: liam
-      group:
-        name: liam
-    - path: /home/liam/.config/systemd/user/default.target.wants
-      mode: 0755
-      user:
-        name: liam
-      group:
-        name: liam
-
   files:
     # set hostname to BUSCH
     - path: /etc/hostname
@@ -89,19 +63,17 @@ storage:
       contents:
         local: config/elmago/sanoid.conf
 
+    # allow liam to access printer
+    - path: /etc/udev/rules.d/99-canon-pixma.rules
+      mode: 0644
+      contents:
+        inline: |
+          SUBSYSTEM=="usb", ATTRS{idVendor}=="04a9", ATTRS{idProduct}=="1747", OWNER="liam", MODE="0660"
+
   links:
     # configure the localtime to America/Chicago
     - path: /etc/localtime
       target: ../usr/share/zoneinfo/America/Chicago
-
-    # enable rootless podman autostart
-    - path: /home/liam/.config/systemd/user/default.target.wants/podman-restart.service
-      user:
-        name: liam
-      group:
-        name: liam
-      target: /usr/lib/systemd/user/podman-restart.service
-      hard: false
 
 systemd:
   units:
@@ -147,14 +119,6 @@ systemd:
     - name: coreos-container-signing-migration-motd.service
       enabled: false
 
-    # disable firewalld
-    - name: dbus-org.fedoraproject.FirewallD1.service
-      enabled: false
-      mask: true
-    - name: firewalld.service
-      enabled: false
-      mask: true
-
     # enable podman autostart
     - name: podman-restart.service
       enabled: true
@@ -164,3 +128,13 @@ systemd:
       enabled: true
     - name: sanoid.timer
       enabled: true
+
+    # forward 443 to 8443
+    - name: https-forward.service
+      enabled: true
+      contents_local: services/https-forward.service
+
+    # forward 631 to 6310
+    - name: cups-forward.service
+      enabled: true
+      contents_local: services/cups-forward.service

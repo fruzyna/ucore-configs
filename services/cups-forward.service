@@ -1,0 +1,8 @@
+[Unit]
+Description=CUPS Forwarder
+
+[Service]
+ExecStart=iptables -t nat -I PREROUTING -p tcp --dport 631 -j REDIRECT --to-ports 6310
+
+[Install]
+WantedBy=multi-user.target
